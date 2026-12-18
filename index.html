@@ -83,14 +83,11 @@
     padding: 18px;
   }
 
-  .frags { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .frag {
-    position: relative; flex: 1 1 260px; max-width: 100%;
-  }
-  .frag:first-child { flex-basis: 360px; }
+  .frags { display: flex; flex-direction: column; gap: 10px; }
+  .frag { position: relative; }
   .frag input {
     width: 100%; height: 52px;
-    padding: 0 40px 0 16px;
+    padding: 0 44px 0 16px;
     font: 500 20px var(--mono); letter-spacing: .02em;
     background: var(--surface-2); border: 1.5px solid transparent; border-radius: 12px;
     outline: none; transition: border-color .15s, background .15s;
@@ -98,48 +95,70 @@
   .frag input::placeholder { color: var(--muted); font-family: system-ui, sans-serif; font-weight: 400; font-size: 17px; letter-spacing: 0; }
   .frag input:focus { border-color: var(--accent); background: var(--surface); }
   .frag .remove {
-    position: absolute; right: 8px; top: 50%; translate: 0 -50%;
-    width: 28px; height: 28px; border: 0; border-radius: 50%;
-    background: transparent; color: var(--muted); font-size: 18px; cursor: pointer;
+    position: absolute; right: 10px; top: 50%; translate: 0 -50%;
+    width: 30px; height: 30px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted); font-size: 19px; cursor: pointer;
   }
   .frag .remove:hover { background: var(--border); color: var(--text); }
   .frag .remove[hidden] { display: none; }
+  .search-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
   .add-frag {
-    height: 52px; padding: 0 16px; border-radius: 12px;
+    height: 34px; padding: 0 14px; border-radius: 10px;
     border: 1.5px dashed var(--border); background: transparent; color: var(--muted);
     cursor: pointer; white-space: nowrap;
   }
   .add-frag:hover { border-color: var(--accent); color: var(--accent); }
+  .search-actions .spacer { flex: 1; }
 
-  .filters { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 16px; }
-  .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .group-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 2px; }
-  .chip {
-    position: relative; display: inline-flex; align-items: center; gap: 6px;
-    height: 32px; padding: 0 12px; border-radius: 999px;
+  .filters {
+    display: grid; grid-template-columns: 96px 1fr; gap: 12px 16px; align-items: center;
+    margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .filter-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .toggle {
+    position: relative; display: inline-flex; align-items: center; gap: 8px;
+    height: 34px; padding: 0 12px 0 10px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface);
     color: var(--muted); font-size: 14px; cursor: pointer; user-select: none;
     transition: background .15s, color .15s, border-color .15s;
   }
-  .chip input { position: absolute; opacity: 0; pointer-events: none; }
-  .chip:hover { border-color: var(--accent); }
-  .chip:has(input:checked) { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 550; }
-  .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .chip[hidden] { display: none; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle .box {
+    width: 16px; height: 16px; flex: none; border-radius: 4px;
+    border: 1.5px solid var(--muted); display: grid; place-items: center;
+    transition: background .15s, border-color .15s;
+  }
+  .toggle .box::after {
+    content: ""; width: 4px; height: 8px; margin-top: -2px;
+    border: solid var(--accent-text); border-width: 0 2px 2px 0; rotate: 45deg;
+    opacity: 0; transition: opacity .1s;
+  }
+  .toggle:hover { border-color: var(--accent); color: var(--text); }
+  .toggle:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 550; }
+  .toggle:has(input:checked) .box { background: var(--accent); border-color: var(--accent); }
+  .toggle:has(input:checked) .box::after { opacity: 1; }
+  .toggle:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toggle.plain { border-color: transparent; background: none; padding-left: 0; }
+  .toggle.plain:has(input:checked) { background: none; border-color: transparent; }
+  .toggle[hidden] { display: none; }
+
+  .len { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
   .len input {
-    width: 58px; height: 32px; padding: 0 10px; text-align: center;
-    border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+    width: 64px; height: 34px; padding: 0 10px; text-align: center;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
   }
   .len input:focus { outline: none; border-color: var(--accent); }
-  .len span { color: var(--muted); }
   select {
-    height: 32px; padding: 0 30px 0 12px; border-radius: 999px;
+    height: 34px; padding: 0 32px 0 12px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface);
     appearance: none; cursor: pointer;
     background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-    background-position: right 15px top 14px, right 10px top 14px;
+    background-position: right 16px top 15px, right 11px top 15px;
     background-size: 5px 5px; background-repeat: no-repeat;
   }
+  select:focus { outline: none; border-color: var(--accent); }
 
   .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 20px; }
   .card {
@@ -209,7 +228,8 @@
 
   @media (max-width: 640px) {
     .page { padding: 16px 12px 40px; }
-    .filters { gap: 10px 14px; }
+    .filters { grid-template-columns: 1fr; gap: 6px; }
+    .filter-label { margin-top: 8px; }
   }
 </style>
 </head>
@@ -222,37 +242,41 @@
   </header>
 
   <section class="panel">
-    <div class="frags" id="frags">
-      <button class="add-frag" id="add-frag" title="Nog een stukje dat ook in het woord moet staan">+ stukje</button>
+    <div class="frags" id="frags"></div>
+    <div class="search-actions">
+      <button class="add-frag" id="add-frag" title="Nog een zoekterm die ook in het woord moet staan">+ zoekterm</button>
+      <span class="spacer"></span>
+      <label class="toggle plain" id="ordered-chip" hidden title="De zoektermen staan in deze volgorde in het woord"><input type="checkbox" id="ordered"><span class="box"></span>In deze volgorde</label>
+      <label class="toggle plain" title="Spaties, koppeltekens en apostrofs tellen niet mee"><input type="checkbox" id="ignore-punct" checked><span class="box"></span>Negeer leestekens</label>
     </div>
     <div class="filters">
-      <div class="group" role="group" aria-label="Bronnen">
-        <span class="group-label">Bron</span>
-        <label class="chip"><input type="checkbox" id="lang-nl" checked>Nederlands</label>
-        <label class="chip"><input type="checkbox" id="lang-en" checked>Engels</label>
-        <label class="chip"><input type="checkbox" id="lang-wiki-nl" checked>Wikipedia NL</label>
-        <label class="chip"><input type="checkbox" id="lang-wiki-en" checked>Wikipedia EN</label>
+      <span class="filter-label">Bronnen</span>
+      <div class="options" role="group" aria-label="Bronnen">
+        <label class="toggle"><input type="checkbox" id="lang-nl" checked><span class="box"></span>Nederlands</label>
+        <label class="toggle"><input type="checkbox" id="lang-en" checked><span class="box"></span>Engels</label>
+        <label class="toggle"><input type="checkbox" id="lang-wiki-nl" checked><span class="box"></span>Wikipedia NL</label>
+        <label class="toggle"><input type="checkbox" id="lang-wiki-en" checked><span class="box"></span>Wikipedia EN</label>
       </div>
-      <div class="group" role="group" aria-label="Positie van het stukje">
-        <span class="group-label">Positie</span>
-        <label class="chip" title="Het woord begint met het stukje"><input type="checkbox" id="pos-start" checked>Begin</label>
-        <label class="chip" title="Het stukje staat ergens in het midden"><input type="checkbox" id="pos-middle" checked>Midden</label>
-        <label class="chip" title="Het woord eindigt op het stukje"><input type="checkbox" id="pos-end" checked>Eind</label>
+      <span class="filter-label">Positie</span>
+      <div class="options" role="group" aria-label="Positie van de zoekterm">
+        <label class="toggle" title="Het woord begint met de zoekterm"><input type="checkbox" id="pos-start" checked><span class="box"></span>Begin</label>
+        <label class="toggle" title="De zoekterm staat ergens in het midden"><input type="checkbox" id="pos-middle" checked><span class="box"></span>Midden</label>
+        <label class="toggle" title="Het woord eindigt op de zoekterm"><input type="checkbox" id="pos-end" checked><span class="box"></span>Eind</label>
       </div>
-      <div class="group len" role="group" aria-label="Lengte">
-        <span class="group-label">Lengte</span>
+      <span class="filter-label">Lengte</span>
+      <div class="len">
         <input type="number" id="min-len" min="1" placeholder="min" aria-label="Minimale lengte">
-        <span>–</span>
+        <span>tot</span>
         <input type="number" id="max-len" min="1" placeholder="max" aria-label="Maximale lengte">
+        <span>letters</span>
       </div>
-      <div class="group">
-        <label class="chip" title="Spaties, koppeltekens en apostrofs tellen niet mee"><input type="checkbox" id="ignore-punct" checked>Negeer leestekens</label>
-        <label class="chip" id="ordered-chip" hidden title="De stukjes staan in deze volgorde in het woord"><input type="checkbox" id="ordered">In volgorde</label>
+      <span class="filter-label">Sorteren</span>
+      <div class="options">
         <select id="sort" aria-label="Sorteren">
-          <option value="freq">Meest gebruikt</option>
-          <option value="alpha">A–Z</option>
-          <option value="len-asc">Kort eerst</option>
-          <option value="len-desc">Lang eerst</option>
+          <option value="freq">Meest gebruikt eerst</option>
+          <option value="alpha">Alfabetisch</option>
+          <option value="len-asc">Kortste eerst</option>
+          <option value="len-desc">Langste eerst</option>
         </select>
       </div>
     </div>
@@ -260,7 +284,7 @@
 
   <main class="results" id="results"></main>
   <div class="start" id="start">
-    <p>Typ een stukje van een woord. Probeer bijvoorbeeld:</p>
+    <p>Typ een zoekterm. Probeer bijvoorbeeld:</p>
     <div class="examples">
       <button data-example="^kerst">^kerst</button>
       <button data-example="b?om">b?om</button>
@@ -284,19 +308,19 @@
     <table>
       <tr><td><code>?</code> of <code>.</code></td><td>precies één letter: <code>b?om</code> vindt boom</td></tr>
       <tr><td><code>*</code></td><td>nul of meer letters: <code>maas*cht</code> vindt Maastricht</td></tr>
-      <tr><td><code>^</code></td><td>aan het begin: het woord begint met dit stukje</td></tr>
-      <tr><td><code>$</code></td><td>aan het eind: het woord eindigt op dit stukje</td></tr>
+      <tr><td><code>^</code></td><td>aan het begin: het woord begint met deze zoekterm</td></tr>
+      <tr><td><code>$</code></td><td>aan het eind: het woord eindigt op deze zoekterm</td></tr>
     </table>
 
-    <h3>Meer stukjes</h3>
-    <p>Met <b>+ stukje</b> of <kbd>Enter</kbd> voeg je een stukje toe. Het woord moet dan alle stukjes bevatten. Zet <b>In volgorde</b> aan als de stukjes in die volgorde moeten staan.</p>
+    <h3>Meer zoektermen</h3>
+    <p>Met <b>+ zoekterm</b> of <kbd>Enter</kbd> voeg je een zoekterm toe. Het woord moet dan alle zoektermen bevatten. Zet <b>In deze volgorde</b> aan als ze in die volgorde moeten staan.</p>
 
     <h3>Filters</h3>
-    <p><b>Positie</b> bepaalt waar een stukje mag staan: aan het begin, in het midden of aan het eind. Alles aan betekent overal. Een stukje met <code>^</code> of <code>$</code> volgt zijn eigen positie.</p>
+    <p><b>Positie</b> bepaalt waar een zoekterm mag staan: aan het begin, in het midden of aan het eind. Alles aan betekent overal. Een zoekterm met <code>^</code> of <code>$</code> volgt zijn eigen positie.</p>
     <p>Hoofdletters en accenten tellen nooit mee. Met <b>Negeer leestekens</b> vindt <code>sintmaarten</code> ook Sint-Maarten.</p>
 
     <h3>Wikipedia</h3>
-    <p>Wikipedia wordt live doorzocht op paginatitels, met maximaal 10.000 titels per zoekopdracht. Typ minstens 3 letters op een rij. Met alleen <b>Begin</b> aan, of een stukje met <code>^</code>, komen alle titels met dat begin mee.</p>
+    <p>Wikipedia wordt live doorzocht op paginatitels, met maximaal 10.000 titels per zoekopdracht. Typ minstens 3 letters op een rij. Met alleen <b>Begin</b> aan, of een zoekterm met <code>^</code>, komen alle titels met dat begin mee.</p>
     <p>Wikipedia staat een beperkt aantal zoekopdrachten per minuut toe. Wordt dat te veel, dan wacht de woordzoeker even.</p>
 
     <h3>Handig</h3>
@@ -530,7 +554,7 @@ async function wikiRegexTitles(lang, regexes, cap, isCurrent, notes) {
     if (res.warnings?.search) notes.push("Zoekopdracht te zwaar voor Wikipedia, resultaten onvolledig.");
     const total = res.query.searchinfo.totalhits;
     if (!res.continue) break;
-    if (offset + WIKI_PAGE >= cap) notes.push(`Eerste ${cap.toLocaleString("nl")} van ${total.toLocaleString("nl")} titels met dit stukje.`);
+    if (offset + WIKI_PAGE >= cap) notes.push(`Eerste ${cap.toLocaleString("nl")} van ${total.toLocaleString("nl")} titels met deze zoekterm.`);
   }
   return titles;
 }
@@ -608,10 +632,10 @@ function addFragmentInput(value = "") {
   const frag = document.createElement("div");
   frag.className = "frag";
   const first = !fragmentInputs().length;
-  frag.innerHTML = `<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Stukje">
-    <button class="remove" title="Verwijder" aria-label="Verwijder stukje">×</button>`;
+  frag.innerHTML = `<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Zoekterm">
+    <button class="remove" title="Verwijder" aria-label="Verwijder zoekterm">×</button>`;
   const input = frag.querySelector("input");
-  input.placeholder = first ? "Typ een stukje…" : "Nog een stukje…";
+  input.placeholder = first ? "Typ een zoekterm…" : "Nog een zoekterm…";
   input.value = value;
   input.addEventListener("input", () => {
     updateRemoveButtons();
@@ -626,7 +650,7 @@ function addFragmentInput(value = "") {
     fragmentInputs().at(-1).focus();
     scheduleRender();
   });
-  $("frags").insertBefore(frag, $("add-frag"));
+  $("frags").appendChild(frag);
   updateRemoveButtons();
   input.focus();
   scheduleRender();
