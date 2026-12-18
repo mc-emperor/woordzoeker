@@ -3,87 +3,306 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Woordzoeker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22.5' font-family='system-ui' font-size='18' font-weight='700' text-anchor='middle' fill='white'>W</text></svg>">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  h1 { font-size: 1.4rem; margin-bottom: .25rem; }
-  h2 { font-size: 1.15rem; margin-top: 2.5rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
-  .help { color: #666; font-size: .9rem; margin: .25rem 0 1rem; }
-  code { background: #f0f0f0; padding: 0 .25rem; border-radius: 3px; }
-  input[type=text], textarea { font: 1.1rem ui-monospace, monospace; padding: .4rem .5rem; box-sizing: border-box; }
-  input[type=number] { width: 4.5rem; font-size: 1rem; padding: .25rem; }
-  textarea { width: 100%; height: 8rem; }
-  button { font-size: .95rem; padding: .35rem .7rem; cursor: pointer; }
-  .options { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; margin: .75rem 0; padding: .6rem .8rem; background: #f6f6f6; border-radius: 6px; }
-  .options label { white-space: nowrap; }
-  .frag-row { display: flex; gap: .4rem; margin-bottom: .4rem; align-items: center; }
-  .frag-row input { width: 16rem; }
-  .frag-row button { padding: .3rem .6rem; }
-  #status { color: #666; font-size: .9rem; }
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-  .col h3 { font-size: 1rem; margin: .5rem 0; }
-  .col h3 .count { color: #666; font-weight: normal; }
-  .words { font: .98rem ui-monospace, monospace; line-height: 1.55; columns: 2 11rem; column-gap: 1.5rem; }
-  .words div { break-inside: avoid; }
-  mark { background: #ffe066; padding: 0; border-radius: 2px; }
-  .more { margin-top: .5rem; }
-  .batch-line { border-top: 1px solid #eee; padding: .6rem 0; }
-  .batch-line .q { font: 600 1rem ui-monospace, monospace; }
-  .batch-line .lang { margin: .25rem 0 0 1rem; font: .95rem ui-monospace, monospace; line-height: 1.5; }
-  .batch-line .lang b { font-family: system-ui, sans-serif; font-weight: 600; color: #555; }
-  .none { color: #999; }
-  .error { color: #b00; }
-  .note { color: #a60; font-size: .85rem; margin: 0 0 .4rem; }
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f1f3f9;
+    --border: #e3e6ef;
+    --text: #151826;
+    --muted: #6b7085;
+    --accent: #4f46e5;
+    --accent-soft: #eceafd;
+    --accent-text: #ffffff;
+    --mark: #fde68a;
+    --mark-text: #3b2f00;
+    --warn: #a15c07;
+    --warn-soft: #fff4e0;
+    --error: #b42318;
+    --error-soft: #fdecea;
+    --shadow: 0 1px 2px rgb(16 24 40 / .04), 0 4px 16px rgb(16 24 40 / .06);
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1017;
+      --surface: #171a24;
+      --surface-2: #1f2330;
+      --border: #2a2f3e;
+      --text: #e8eaf2;
+      --muted: #9097ad;
+      --accent: #8b85ff;
+      --accent-soft: #26244a;
+      --accent-text: #0e1017;
+      --mark: #5b4a12;
+      --mark-text: #ffe9a8;
+      --warn: #f3b35b;
+      --warn-soft: #3a2a12;
+      --error: #ff8a80;
+      --error-soft: #3a1717;
+      --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 4px 16px rgb(0 0 0 / .25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  code, kbd { font-family: var(--mono); font-size: .9em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 0 .3em; }
+
+  .page { max-width: 1240px; margin: 0 auto; padding: 28px 20px 48px; }
+
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-text);
+    font-weight: 700; font-size: 19px;
+  }
+  header h1 { font-size: 21px; font-weight: 650; letter-spacing: -.01em; margin: 0; flex: 1; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-weight: 650; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 18px;
+  }
+
+  .frags { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .frag {
+    position: relative; flex: 1 1 260px; max-width: 100%;
+  }
+  .frag:first-child { flex-basis: 360px; }
+  .frag input {
+    width: 100%; height: 52px;
+    padding: 0 40px 0 16px;
+    font: 500 20px var(--mono); letter-spacing: .02em;
+    background: var(--surface-2); border: 1.5px solid transparent; border-radius: 12px;
+    outline: none; transition: border-color .15s, background .15s;
+  }
+  .frag input::placeholder { color: var(--muted); font-family: system-ui, sans-serif; font-weight: 400; font-size: 17px; letter-spacing: 0; }
+  .frag input:focus { border-color: var(--accent); background: var(--surface); }
+  .frag .remove {
+    position: absolute; right: 8px; top: 50%; translate: 0 -50%;
+    width: 28px; height: 28px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted); font-size: 18px; cursor: pointer;
+  }
+  .frag .remove:hover { background: var(--border); color: var(--text); }
+  .frag .remove[hidden] { display: none; }
+  .add-frag {
+    height: 52px; padding: 0 16px; border-radius: 12px;
+    border: 1.5px dashed var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; white-space: nowrap;
+  }
+  .add-frag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 16px; }
+  .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .group-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 2px; }
+  .chip {
+    position: relative; display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 14px; cursor: pointer; user-select: none;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:hover { border-color: var(--accent); }
+  .chip:has(input:checked) { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 550; }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip[hidden] { display: none; }
+  .len input {
+    width: 58px; height: 32px; padding: 0 10px; text-align: center;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  }
+  .len input:focus { outline: none; border-color: var(--accent); }
+  .len span { color: var(--muted); }
+  select {
+    height: 32px; padding: 0 30px 0 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    appearance: none; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: right 15px top 14px, right 10px top 14px;
+    background-size: 5px 5px; background-repeat: no-repeat;
+  }
+
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 20px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; min-height: 140px; overflow: hidden;
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .card-head h2 { font-size: 14px; font-weight: 600; margin: 0; flex: 1; }
+  .count { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 999px; padding: 2px 9px; font-variant-numeric: tabular-nums; }
+  .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: spin .7s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .card-body { padding: 8px 8px 12px; overflow-y: auto; max-height: min(64vh, 640px); }
+  .msg { margin: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+  .msg.note { color: var(--warn); background: var(--warn-soft); }
+  .msg.error { color: var(--error); background: var(--error-soft); }
+  .msg.empty, .msg.wait { color: var(--muted); padding: 0 8px; background: none; }
+  ul.words { list-style: none; margin: 0; padding: 0; font: 15px/1.4 var(--mono); }
+  ul.words li > * {
+    display: block; width: 100%; text-align: left;
+    padding: 4px 8px; border: 0; border-radius: 6px; background: none;
+    color: inherit; text-decoration: none; cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  ul.words li > *:hover { background: var(--surface-2); }
+  ul.words a:hover { color: var(--accent); }
+  mark { background: var(--mark); color: var(--mark-text); border-radius: 3px; padding: 0 1px; }
+  .more {
+    display: block; margin: 8px auto 0; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 13px;
+  }
+  .more:hover { border-color: var(--accent); color: var(--accent); }
+
+  .start { text-align: center; color: var(--muted); padding: 56px 16px; }
+  .start p { margin: 0 0 14px; }
+  .start .examples { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .start .examples button {
+    font-family: var(--mono); padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  }
+  .start .examples button:hover { border-color: var(--accent); color: var(--accent); }
+
+  footer { margin-top: 28px; text-align: center; font-size: 13px; color: var(--muted); }
+  footer a { color: inherit; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; translate: -50% 20px; opacity: 0;
+    background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 999px;
+    font-size: 14px; pointer-events: none; transition: opacity .2s, translate .2s;
+  }
+  .toast.show { opacity: 1; translate: -50% 0; }
+
+  dialog {
+    width: min(560px, calc(100% - 32px)); max-height: calc(100% - 64px);
+    border: 1px solid var(--border); border-radius: 18px; padding: 0;
+    background: var(--surface); color: var(--text); box-shadow: 0 24px 64px rgb(0 0 0 / .3);
+  }
+  dialog::backdrop { background: rgb(10 12 20 / .45); backdrop-filter: blur(2px); }
+  .dialog-head { display: flex; align-items: center; padding: 18px 22px 0; }
+  .dialog-head h2 { flex: 1; margin: 0; font-size: 18px; }
+  .dialog-body { padding: 4px 22px 22px; font-size: 14px; }
+  .dialog-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 20px 0 8px; }
+  .dialog-body p { margin: 0 0 8px; }
+  .dialog-body table { border-collapse: collapse; width: 100%; }
+  .dialog-body td { padding: 5px 0; vertical-align: top; border-bottom: 1px solid var(--border); }
+  .dialog-body td:first-child { width: 96px; }
+
+  @media (max-width: 640px) {
+    .page { padding: 16px 12px 40px; }
+    .filters { gap: 10px 14px; }
+  }
 </style>
 </head>
 <body>
-<h1>Woordzoeker</h1>
-<p class="help">
-  Vindt Nederlandse en Engelse woorden en Wikipedia-titels waarin alle stukjes voorkomen.
-  Jokers: <code>?</code> of <code>.</code> = één letter, <code>*</code> = nul of meer letters,
-  <code>^</code> = begin van het woord, <code>$</code> = einde. Hoofdletters en accenten tellen niet mee.
-  Wikipedia wordt live doorzocht en geeft per zoekopdracht maximaal 10.000 titels die het stukje bevatten.
-  Met alleen „Begint met” aan, of een stukje met <code>^</code>, komen alle titels met dat begin mee.
-</p>
+<div class="page">
+  <header>
+    <div class="logo" aria-hidden="true">W</div>
+    <h1>Woordzoeker</h1>
+    <button class="icon-btn" id="help-open" title="Uitleg" aria-label="Uitleg">?</button>
+  </header>
 
-<div class="options">
-  <label><input type="checkbox" id="lang-nl" checked> Nederlands</label>
-  <label><input type="checkbox" id="lang-en" checked> Engels</label>
-  <label><input type="checkbox" id="lang-wiki-nl"> Wikipedia NL</label>
-  <label><input type="checkbox" id="lang-wiki-en"> Wikipedia EN</label>
-  <label title="Ook woorden met koppeltekens, spaties of apostrofs; 'ab' vindt dan ook 'a-b'"><input type="checkbox" id="ignore-punct" checked> Negeer leestekens en spaties</label>
-  <span title="Waar elk stukje in het woord mag staan. Alles aan = overal. Een stukje met eigen ^ of $ volgt die."><b>Positie:</b>
-    <label><input type="checkbox" id="pos-start" checked> Begint met</label>
-    <label><input type="checkbox" id="pos-end" checked> Eindigt op</label>
-    <label><input type="checkbox" id="pos-middle" checked> Bevat (midden)</label>
-  </span>
-  <label>Lengte <input type="number" id="min-len" min="1" placeholder="min"> – <input type="number" id="max-len" min="1" placeholder="max"></label>
-  <label>Sorteer
-    <select id="sort">
-      <option value="freq">meest gebruikt eerst</option>
-      <option value="alpha">alfabetisch</option>
-      <option value="len-asc">kort → lang</option>
-      <option value="len-desc">lang → kort</option>
-    </select>
-  </label>
-  <span id="status">Woordenlijsten laden…</span>
+  <section class="panel">
+    <div class="frags" id="frags">
+      <button class="add-frag" id="add-frag" title="Nog een stukje dat ook in het woord moet staan">+ stukje</button>
+    </div>
+    <div class="filters">
+      <div class="group" role="group" aria-label="Bronnen">
+        <span class="group-label">Bron</span>
+        <label class="chip"><input type="checkbox" id="lang-nl" checked>Nederlands</label>
+        <label class="chip"><input type="checkbox" id="lang-en" checked>Engels</label>
+        <label class="chip"><input type="checkbox" id="lang-wiki-nl" checked>Wikipedia NL</label>
+        <label class="chip"><input type="checkbox" id="lang-wiki-en" checked>Wikipedia EN</label>
+      </div>
+      <div class="group" role="group" aria-label="Positie van het stukje">
+        <span class="group-label">Positie</span>
+        <label class="chip" title="Het woord begint met het stukje"><input type="checkbox" id="pos-start" checked>Begin</label>
+        <label class="chip" title="Het stukje staat ergens in het midden"><input type="checkbox" id="pos-middle" checked>Midden</label>
+        <label class="chip" title="Het woord eindigt op het stukje"><input type="checkbox" id="pos-end" checked>Eind</label>
+      </div>
+      <div class="group len" role="group" aria-label="Lengte">
+        <span class="group-label">Lengte</span>
+        <input type="number" id="min-len" min="1" placeholder="min" aria-label="Minimale lengte">
+        <span>–</span>
+        <input type="number" id="max-len" min="1" placeholder="max" aria-label="Maximale lengte">
+      </div>
+      <div class="group">
+        <label class="chip" title="Spaties, koppeltekens en apostrofs tellen niet mee"><input type="checkbox" id="ignore-punct" checked>Negeer leestekens</label>
+        <label class="chip" id="ordered-chip" hidden title="De stukjes staan in deze volgorde in het woord"><input type="checkbox" id="ordered">In volgorde</label>
+        <select id="sort" aria-label="Sorteren">
+          <option value="freq">Meest gebruikt</option>
+          <option value="alpha">A–Z</option>
+          <option value="len-asc">Kort eerst</option>
+          <option value="len-desc">Lang eerst</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <main class="results" id="results"></main>
+  <div class="start" id="start">
+    <p>Typ een stukje van een woord. Probeer bijvoorbeeld:</p>
+    <div class="examples">
+      <button data-example="^kerst">^kerst</button>
+      <button data-example="b?om">b?om</button>
+      <button data-example="maas*cht">maas*cht</button>
+      <button data-example="tricht$">tricht$</button>
+    </div>
+  </div>
+
+  <footer><span id="status">Woordenlijsten laden…</span> · <a href="https://github.com/mc-emperor/woordzoeker#bronnen-en-licenties">Bronnen</a></footer>
 </div>
 
-<h2>Eén woord</h2>
-<div id="frags"></div>
-<button id="add-frag">+ stukje</button>
-<label style="margin-left:1rem"><input type="checkbox" id="ordered"> Stukjes in deze volgorde</label>
-<div class="cols" id="single-results"></div>
+<div class="toast" id="toast" role="status"></div>
 
-<h2>Meerdere woorden</h2>
-<p class="help">
-  Eén zoekopdracht per regel, stukjes gescheiden door spaties of komma's.
-  Voorbeeld: <code>ijs taart</code> zoekt woorden met zowel „ijs” als „taart”.
-  Zet <code>&gt;</code> vooraan een regel om de stukjes in die volgorde te eisen.
-</p>
-<textarea id="batch" spellcheck="false" placeholder="ijs taart&#10;^kerst $boom&#10;&gt; on der"></textarea>
-<label>Toon per taal maximaal <input type="number" id="batch-limit" value="40" min="1"> woorden</label>
-<div id="batch-results"></div>
+<dialog id="help">
+  <div class="dialog-head">
+    <h2>Zo werkt het</h2>
+    <button class="icon-btn" id="help-close" aria-label="Sluiten">×</button>
+  </div>
+  <div class="dialog-body">
+    <h3>Jokers</h3>
+    <table>
+      <tr><td><code>?</code> of <code>.</code></td><td>precies één letter: <code>b?om</code> vindt boom</td></tr>
+      <tr><td><code>*</code></td><td>nul of meer letters: <code>maas*cht</code> vindt Maastricht</td></tr>
+      <tr><td><code>^</code></td><td>aan het begin: het woord begint met dit stukje</td></tr>
+      <tr><td><code>$</code></td><td>aan het eind: het woord eindigt op dit stukje</td></tr>
+    </table>
+
+    <h3>Meer stukjes</h3>
+    <p>Met <b>+ stukje</b> of <kbd>Enter</kbd> voeg je een stukje toe. Het woord moet dan alle stukjes bevatten. Zet <b>In volgorde</b> aan als de stukjes in die volgorde moeten staan.</p>
+
+    <h3>Filters</h3>
+    <p><b>Positie</b> bepaalt waar een stukje mag staan: aan het begin, in het midden of aan het eind. Alles aan betekent overal. Een stukje met <code>^</code> of <code>$</code> volgt zijn eigen positie.</p>
+    <p>Hoofdletters en accenten tellen nooit mee. Met <b>Negeer leestekens</b> vindt <code>sintmaarten</code> ook Sint-Maarten.</p>
+
+    <h3>Wikipedia</h3>
+    <p>Wikipedia wordt live doorzocht op paginatitels, met maximaal 10.000 titels per zoekopdracht. Typ minstens 3 letters op een rij. Met alleen <b>Begin</b> aan, of een stukje met <code>^</code>, komen alle titels met dat begin mee.</p>
+    <p>Wikipedia staat een beperkt aantal zoekopdrachten per minuut toe. Wordt dat te veel, dan wacht de woordzoeker even.</p>
+
+    <h3>Handig</h3>
+    <p>Klik op een woord om het te kopiëren. Klik op een Wikipedia-titel om het artikel te openen. Druk op <kbd>/</kbd> om naar het zoekveld te gaan.</p>
+  </div>
+</dialog>
 
 <script src="woordzoeker-data.js"></script>
 <script>
@@ -219,8 +438,8 @@ const WIKI_PAGE = 500;
 const WIKI_SEARCH_CAP = 10000;
 const WIKI_MIN_LITERAL = 3;
 const WIKI_MIN_PREFIX = 2;
-// Each line in the multi-word section is its own search, so it fetches less.
-const WIKI_BATCH_CAP = 1000;
+// Wikipedia waits for a pause in typing, so a word typed letter by letter costs one search.
+const WIKI_TYPING_PAUSE = 400;
 
 // CirrusSearch regex (Lucene syntax): no ^ or $, so position, length and punctuation
 // rules are applied afterwards by the same matcher the word lists use.
@@ -284,9 +503,10 @@ async function wikiApi(lang, params, isCurrent) {
       if (!isCurrent()) throw new StaleSearch();
       const response = await fetch(`https://${lang}.wikipedia.org/w/api.php?${query}`);
       if (response.status === 429 || response.status === 503) {
-        if (attempt >= WIKI_RETRIES) throw new Error("te veel verzoeken, probeer het over een minuut opnieuw");
+        if (attempt >= WIKI_RETRIES) throw new Error("We overbelasten Wikipedia met te veel zoekopdrachten. Wacht een minuut en probeer het opnieuw.");
         const seconds = parseInt(response.headers.get("Retry-After"), 10) || 5 * 2 ** attempt;
         wikiQueue.pausedUntil = Math.max(wikiQueue.pausedUntil, Date.now() + seconds * 1000);
+        document.dispatchEvent(new CustomEvent("wikipause", { detail: wikiQueue.pausedUntil }));
         continue;
       }
       const res = await response.json();
@@ -307,10 +527,10 @@ async function wikiRegexTitles(lang, regexes, cap, isCurrent, notes) {
     }, isCurrent);
     // A page can match through one of its redirects; that redirect title is the real hit.
     titles.push(...res.query.search.map(s => s.redirecttitle ?? s.title));
-    if (res.warnings?.search) notes.push("zoekopdracht te zwaar voor Wikipedia, resultaten onvolledig");
+    if (res.warnings?.search) notes.push("Zoekopdracht te zwaar voor Wikipedia, resultaten onvolledig.");
     const total = res.query.searchinfo.totalhits;
     if (!res.continue) break;
-    if (offset + WIKI_PAGE >= cap) notes.push(`Wikipedia gaf ${cap.toLocaleString("nl")} van ${total.toLocaleString("nl")} titels die het stukje bevatten`);
+    if (offset + WIKI_PAGE >= cap) notes.push(`Eerste ${cap.toLocaleString("nl")} van ${total.toLocaleString("nl")} titels met dit stukje.`);
   }
   return titles;
 }
@@ -327,18 +547,24 @@ async function wikiPrefixTitles(lang, prefix, cap, isCurrent, notes) {
       titles.push(...res.query.allpages.map(p => p.title));
       from = res.continue?.apcontinue;
     } while (from && titles.length < cap && isCurrent());
-    if (from) notes.push(`meer dan ${cap.toLocaleString("nl")} titels beginnen met „${variant}”, alleen de eerste opgehaald`);
+    if (from) notes.push(`Meer dan ${cap.toLocaleString("nl")} titels beginnen met „${variant}”. Alleen de eerste zijn opgehaald.`);
   }
   return titles;
 }
 
+function wikiErrorText(error) {
+  return error instanceof TypeError ? "Wikipedia is niet bereikbaar." : error.message;
+}
+
 async function searchWikipedia(lang, fragments, ordered, matcher, ignorePunct, { cap, isCurrent }) {
+  await sleep(WIKI_TYPING_PAUSE);
+  if (!isCurrent()) return { hits: [], total: 0 };
   const parts = fragments.filter(f => f.trim()).map(f => wikiRegex(f, ignorePunct)).filter(p => p.src);
   const prefix = wikiPrefix(fragments, ordered);
   const canRegex = Math.max(0, ...parts.map(p => p.longest)) >= WIKI_MIN_LITERAL;
   const canPrefix = prefix.length >= WIKI_MIN_PREFIX;
   if (!canRegex && !canPrefix) {
-    return { hits: [], total: 0, error: `Wikipedia: geef minstens ${WIKI_MIN_LITERAL} letters op een rij (zonder jokers)` };
+    return { hits: [], total: 0, error: `Typ minstens ${WIKI_MIN_LITERAL} letters op een rij, zonder jokers.` };
   }
   const regexes = ordered ? [parts.map(p => p.src).join(".*")] : parts.map(p => p.src);
   const notes = [];
@@ -351,9 +577,9 @@ async function searchWikipedia(lang, fragments, ordered, matcher, ignorePunct, {
   if (!isCurrent() || results.some(r => r.reason instanceof StaleSearch)) return { hits: [], total: 0 };
   const failed = results.filter(r => r.status === "rejected");
   if (failed.length === results.length || (failed.length && !canPrefix) || (failed.length && !canRegex)) {
-    return { hits: [], total: 0, error: `Wikipedia: ${failed[0].reason.message}` };
+    return { hits: [], total: 0, error: wikiErrorText(failed[0].reason) };
   }
-  if (failed.length) notes.push(`een van de twee Wikipedia-zoekopdrachten mislukte (${failed[0].reason.message})`);
+  if (failed.length) notes.push(`Niet alle titels opgehaald: ${wikiErrorText(failed[0].reason)}`);
   const lenOk = lengthFilter();
   const titles = new Set(results.flatMap(r => r.value ?? []));
   const hits = [...titles].filter(t => {
@@ -370,116 +596,133 @@ async function findHits(source, fragments, ordered, matcher, ignorePunct, wikiOp
   return { hits, total: hits.length };
 }
 
-let renderGeneration = { single: 0, batch: 0 };
+// ---------- Interface ----------
 
-// ---------- Eén woord ----------
+let renderGeneration = 0;
 
-function addFragmentInput(value = "") {
-  const row = document.createElement("div");
-  row.className = "frag-row";
-  row.innerHTML = `<input type="text" spellcheck="false" autocomplete="off" placeholder="stukje"><button title="Verwijder">×</button>`;
-  const input = row.querySelector("input");
-  input.value = value;
-  input.addEventListener("input", scheduleSingle);
-  input.addEventListener("keydown", e => {
-    if (e.key === "Enter") { addFragmentInput(); }
-  });
-  row.querySelector("button").addEventListener("click", () => {
-    if ($("frags").children.length > 1) row.remove(); else input.value = "";
-    scheduleSingle();
-  });
-  $("frags").appendChild(row);
-  input.focus();
+function fragmentInputs() {
+  return [...$("frags").querySelectorAll(".frag input")];
 }
 
-function renderSingle() {
-  const generation = ++renderGeneration.single;
-  const out = $("single-results");
-  out.innerHTML = "";
+function addFragmentInput(value = "") {
+  const frag = document.createElement("div");
+  frag.className = "frag";
+  const first = !fragmentInputs().length;
+  frag.innerHTML = `<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Stukje">
+    <button class="remove" title="Verwijder" aria-label="Verwijder stukje">×</button>`;
+  const input = frag.querySelector("input");
+  input.placeholder = first ? "Typ een stukje…" : "Nog een stukje…";
+  input.value = value;
+  input.addEventListener("input", () => {
+    updateRemoveButtons();
+    scheduleRender();
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && input.value.trim()) addFragmentInput();
+  });
+  frag.querySelector(".remove").addEventListener("click", () => {
+    if (fragmentInputs().length > 1) frag.remove(); else input.value = "";
+    updateRemoveButtons();
+    fragmentInputs().at(-1).focus();
+    scheduleRender();
+  });
+  $("frags").insertBefore(frag, $("add-frag"));
+  updateRemoveButtons();
+  input.focus();
+  scheduleRender();
+}
+
+// A lone empty field has nothing to remove.
+function updateRemoveButtons() {
+  const inputs = fragmentInputs();
+  for (const input of inputs) input.nextElementSibling.hidden = inputs.length === 1 && !input.value;
+}
+
+function wikiLink(source, title) {
+  return `https://${source.slice(5)}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`;
+}
+
+function newCard(source) {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.dataset.source = source;
+  card.innerHTML = `<div class="card-head"><h2>${SOURCES[source]}</h2><span class="spinner" aria-label="Zoeken"></span></div>
+    <div class="card-body"></div>`;
+  return card;
+}
+
+function render() {
+  const generation = ++renderGeneration;
+  const out = $("results");
   const ignorePunct = $("ignore-punct").checked;
-  const ordered = $("ordered").checked;
-  const fragments = [...$("frags").querySelectorAll("input")].map(i => i.value);
+  const fragments = fragmentInputs().map(i => i.value);
+  $("ordered-chip").hidden = fragments.filter(f => f.trim()).length < 2;
+  const ordered = $("ordered").checked && !$("ordered-chip").hidden;
   const matcher = buildMatcher(fragments, ordered, ignorePunct);
+  out.replaceChildren();
+  $("start").hidden = !!matcher;
   if (!matcher) return;
   for (const source of selectedSources()) {
-    const col = document.createElement("div");
-    col.className = "col";
-    col.innerHTML = `<h3>${SOURCES[source]} <span class="count">(zoeken…)</span></h3><div class="words"></div>`;
-    out.appendChild(col);
-    findHits(source, fragments, ordered, matcher, ignorePunct, { cap: WIKI_SEARCH_CAP, isCurrent: () => generation === renderGeneration.single }).then(result => {
-      if (generation === renderGeneration.single) fillColumn(col, result, matcher, ignorePunct);
+    const card = newCard(source);
+    out.appendChild(card);
+    const isCurrent = () => generation === renderGeneration;
+    findHits(source, fragments, ordered, matcher, ignorePunct, { cap: WIKI_SEARCH_CAP, isCurrent }).then(result => {
+      if (isCurrent()) fillCard(card, result, matcher, ignorePunct);
     });
   }
 }
 
-function fillColumn(col, { hits, total, error, note }, matcher, ignorePunct) {
-  const list = col.querySelector(".words");
-  col.querySelector(".count").textContent = `(${total.toLocaleString("nl")})`;
-  if (note) list.insertAdjacentHTML("beforebegin", `<p class="note">${escapeHtml(note)}</p>`);
-  if (error) { list.innerHTML = `<span class="error">${escapeHtml(error)}</span>`; return; }
-  if (!hits.length) { list.innerHTML = `<span class="none">Geen woorden gevonden</span>`; return; }
+function fillCard(card, { hits, total, error, note }, matcher, ignorePunct) {
+  const source = card.dataset.source;
+  const isWiki = source.startsWith("wiki-");
+  card.querySelector(".spinner").outerHTML = error ? "" : `<span class="count">${total.toLocaleString("nl")}</span>`;
+  const body = card.querySelector(".card-body");
+  body.replaceChildren();
+  if (note) body.insertAdjacentHTML("beforeend", `<p class="msg note">${escapeHtml(note)}</p>`);
+  if (error) { body.insertAdjacentHTML("beforeend", `<p class="msg error">${escapeHtml(error)}</p>`); return; }
+  if (!hits.length) { body.insertAdjacentHTML("beforeend", `<p class="msg empty">Niets gevonden.</p>`); return; }
+  const list = document.createElement("ul");
+  list.className = "words";
+  body.appendChild(list);
   let shown = 0;
   const showMore = () => {
     const next = hits.slice(shown, shown + PAGE_SIZE);
-    list.insertAdjacentHTML("beforeend", next.map(w => `<div>${highlight(w, matcher, ignorePunct)}</div>`).join(""));
+    list.insertAdjacentHTML("beforeend", next.map(w => isWiki
+      ? `<li><a href="${escapeHtml(wikiLink(source, w))}" target="_blank" rel="noopener">${highlight(w, matcher, ignorePunct)}</a></li>`
+      : `<li><button data-word="${escapeHtml(w)}">${highlight(w, matcher, ignorePunct)}</button></li>`).join(""));
     shown += next.length;
-    col.querySelector(".more")?.remove();
+    body.querySelector(".more")?.remove();
     if (shown < hits.length) {
       const btn = document.createElement("button");
       btn.className = "more";
-      btn.textContent = `Toon meer (${(hits.length - shown).toLocaleString("nl")} over)`;
+      btn.textContent = `Toon meer (${(hits.length - shown).toLocaleString("nl")})`;
       btn.addEventListener("click", showMore);
-      col.appendChild(btn);
+      body.appendChild(btn);
     }
   };
   showMore();
 }
 
-// ---------- Meerdere woorden ----------
-
-function renderBatch() {
-  const generation = ++renderGeneration.batch;
-  const out = $("batch-results");
-  out.innerHTML = "";
-  const ignorePunct = $("ignore-punct").checked;
-  const limit = parseInt($("batch-limit").value, 10) || 40;
-  for (const rawLine of $("batch").value.split("\n")) {
-    let line = rawLine.trim();
-    if (!line) continue;
-    const ordered = line.startsWith(">");
-    if (ordered) line = line.slice(1);
-    const fragments = line.split(/[\s,]+/).filter(Boolean);
-    const matcher = buildMatcher(fragments, ordered, ignorePunct);
-    const block = document.createElement("div");
-    block.className = "batch-line";
-    block.innerHTML = `<div class="q">${escapeHtml(rawLine.trim())}</div>`;
-    out.appendChild(block);
-    if (!matcher) continue;
-    for (const source of selectedSources()) {
-      const row = document.createElement("div");
-      row.className = "lang";
-      row.innerHTML = `<b>${SOURCES[source]}:</b> <span class="none">zoeken…</span>`;
-      block.appendChild(row);
-      findHits(source, fragments, ordered, matcher, ignorePunct, { cap: WIKI_BATCH_CAP, isCurrent: () => generation === renderGeneration.batch }).then(({ hits, total, error, note }) => {
-        if (generation !== renderGeneration.batch) return;
-        const head = `<b>${SOURCES[source]} (${total.toLocaleString("nl")}):</b> `;
-        if (error) { row.innerHTML = head + `<span class="error">${escapeHtml(error)}</span>`; return; }
-        if (!total) { row.innerHTML = head + `<span class="none">geen</span>`; return; }
-        const shown = hits.slice(0, limit).map(w => highlight(w, matcher, ignorePunct)).join(", ");
-        const rest = total > limit ? ` <span class="none">… +${(total - limit).toLocaleString("nl")}</span>` : "";
-        const warn = note ? ` <span class="note">(${escapeHtml(note)})</span>` : "";
-        row.innerHTML = head + shown + rest + warn;
-      });
-    }
-  }
+let toastTimer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1400);
 }
 
-// ---------- Wiring ----------
+// While Wikipedia makes us wait, the Wikipedia cards that are still searching say so.
+document.addEventListener("wikipause", e => {
+  const seconds = Math.ceil((e.detail - Date.now()) / 1000);
+  for (const card of document.querySelectorAll('.card[data-source^="wiki-"]')) {
+    if (!card.querySelector(".spinner")) continue;
+    card.querySelector(".card-body").innerHTML =
+      `<p class="msg wait">Te veel zoekopdrachten voor Wikipedia. Over ${seconds} s gaat het verder…</p>`;
+  }
+});
 
-let singleTimer, batchTimer;
-function scheduleSingle() { clearTimeout(singleTimer); singleTimer = setTimeout(renderSingle, 150); }
-function scheduleBatch() { clearTimeout(batchTimer); batchTimer = setTimeout(renderBatch, 300); }
-function scheduleAll() { scheduleSingle(); scheduleBatch(); }
+let renderTimer;
+function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(render, 150); }
 
 function init() {
   if (!window.WOORDZOEKER_DATA) {
@@ -487,16 +730,34 @@ function init() {
     return;
   }
   for (const lang of Object.keys(LANGS)) lists[lang] = { words: WOORDZOEKER_DATA[lang].split("\n") };
-  $("status").textContent = Object.keys(LANGS).map(l => `${LANGS[l]}: ${lists[l].words.length.toLocaleString("nl")} woorden`).join(" · ");
+  $("status").textContent = `${lists.nl.words.length.toLocaleString("nl")} Nederlandse en ${lists.en.words.length.toLocaleString("nl")} Engelse woorden, Wikipedia live`;
 
   addFragmentInput();
   $("add-frag").addEventListener("click", () => addFragmentInput());
-  $("ordered").addEventListener("change", scheduleSingle);
-  $("batch").addEventListener("input", scheduleBatch);
-  $("batch-limit").addEventListener("input", scheduleBatch);
-  for (const id of ["lang-nl", "lang-en", "lang-wiki-nl", "lang-wiki-en", "ignore-punct", "pos-start", "pos-end", "pos-middle", "min-len", "max-len", "sort"]) {
-    $(id).addEventListener("input", scheduleAll);
+  for (const id of ["lang-nl", "lang-en", "lang-wiki-nl", "lang-wiki-en", "ignore-punct", "ordered", "pos-start", "pos-end", "pos-middle", "min-len", "max-len", "sort"]) {
+    $(id).addEventListener("input", scheduleRender);
   }
+  $("results").addEventListener("click", e => {
+    const word = e.target.closest("[data-word]")?.dataset.word;
+    if (!word) return;
+    navigator.clipboard?.writeText(word).then(() => toast(`„${word}” gekopieerd`), () => {});
+  });
+  $("start").addEventListener("click", e => {
+    const example = e.target.closest("[data-example]")?.dataset.example;
+    if (!example) return;
+    const input = fragmentInputs()[0];
+    input.value = example;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  });
+  $("help-open").addEventListener("click", () => $("help").showModal());
+  $("help-close").addEventListener("click", () => $("help").close());
+  $("help").addEventListener("click", e => { if (e.target === $("help")) $("help").close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "/" || e.target.matches("input, select, textarea") || $("help").open) return;
+    e.preventDefault();
+    fragmentInputs()[0].focus();
+  });
 }
 init();
 </script>
