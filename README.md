@@ -11,7 +11,11 @@ De pagina is één HTML-bestand zonder server.
 - De woordenlijsten staan in `woordzoeker-data.js` en worden in de browser doorzocht.
 - Wikipedia NL en EN worden live doorzocht via de zoek-API van Wikipedia, met een regex op de titel.
 
-De Wikipedia-API geeft per zoekopdracht maximaal 500 titels terug. De filters op positie, lengte en leestekens werken pas daarna. Een filter als "Begint met" kan dus minder titels tonen dan er bestaan.
+De regex-zoekopdracht van Wikipedia geeft maximaal 10.000 titels die het stukje bevatten. De filters op lengte en leestekens werken pas daarna.
+
+Met alleen "Begint met" aan, of een stukje dat met `^` begint, haalt de pagina ook de lijst op van alle titels met dat begin. Die lijst is compleet, maar hoofdlettergevoelig na de eerste letter. De pagina probeert daarom ook de variant met elk woord met een hoofdletter.
+
+Wikimedia staat vanuit een browser 200 verzoeken per minuut toe. De pagina stuurt er maximaal 2 tegelijk en wacht bij een HTTP 429 de tijd af die Wikipedia opgeeft.
 
 ## Lokaal gebruiken
 
