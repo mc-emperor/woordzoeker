@@ -542,19 +542,25 @@ async function wikiApi(lang, params, isCurrent) {
   }
 }
 
+// Search returns pages, and a page can match through any of its redirects. So every page
+// comes back with all its redirect titles, and the matcher decides which titles are hits.
 async function wikiRegexTitles(lang, regexes, cap, isCurrent, notes) {
   const titles = [];
-  for (let offset = 0; offset < cap && isCurrent(); offset += WIKI_PAGE) {
-    const res = await wikiApi(lang, {
-      list: "search", srsearch: regexes.map(r => `intitle:/${r}/i`).join(" "),
-      srnamespace: "0", srlimit: String(WIKI_PAGE), sroffset: String(offset), srprop: "redirecttitle",
-    }, isCurrent);
-    // A page can match through one of its redirects; that redirect title is the real hit.
-    titles.push(...res.query.search.map(s => s.redirecttitle ?? s.title));
+  const params = {
+    formatversion: "2", generator: "search", gsrsearch: regexes.map(r => `intitle:/${r}/i`).join(" "),
+    gsrnamespace: "0", gsrlimit: String(WIKI_PAGE), prop: "redirects", rdnamespace: "0", rdprop: "title", rdlimit: "max",
+  };
+  let next = {};
+  while (isCurrent()) {
+    const res = await wikiApi(lang, { ...params, ...next }, isCurrent);
+    for (const page of res.query?.pages ?? []) titles.push(page.title, ...(page.redirects ?? []).map(r => r.title));
     if (res.warnings?.search) notes.push("Zoekopdracht te zwaar voor Wikipedia, resultaten onvolledig.");
-    const total = res.query.searchinfo.totalhits;
     if (!res.continue) break;
-    if (offset + WIKI_PAGE >= cap) notes.push(`Eerste ${cap.toLocaleString("nl")} van ${total.toLocaleString("nl")} titels met deze zoekterm.`);
+    if (res.batchcomplete && Number(res.continue.gsroffset) >= cap) {
+      notes.push(`Alleen de eerste ${cap.toLocaleString("nl")} pagina's met deze zoekterm zijn opgehaald.`);
+      break;
+    }
+    next = res.continue;
   }
   return titles;
 }

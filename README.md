@@ -11,7 +11,9 @@ De pagina is één HTML-bestand zonder server.
 - De woordenlijsten staan in `woordzoeker-data.js` en worden in de browser doorzocht.
 - Wikipedia NL en EN worden live doorzocht via de zoek-API van Wikipedia, met een regex op de titel.
 
-De regex-zoekopdracht van Wikipedia geeft maximaal 10.000 titels die de zoekterm bevatten. De filters op lengte en leestekens werken pas daarna.
+De regex-zoekopdracht van Wikipedia geeft maximaal 10.000 pagina's die de zoekterm bevatten. De filters op lengte en leestekens werken pas daarna.
+
+De zoekopdracht vindt pagina's, ook via een van hun redirects. Daarom haalt de pagina per gevonden pagina alle redirect-titels op en test ze allemaal. Zo is "Komijnzaad", een redirect naar "Komijn", een eigen treffer.
 
 Met alleen "Begin" aan, of een zoekterm die met `^` begint, haalt de pagina ook de lijst op van alle titels met dat begin. Die lijst is compleet, maar hoofdlettergevoelig na de eerste letter. De pagina probeert daarom ook de variant met elk woord met een hoofdletter.
 
